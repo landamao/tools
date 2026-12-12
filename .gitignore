@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+
+# 下载次数统计
+.download_stats.json
+.download_stats.json.tmp
+
+# 备份文件
+*.bak.*
+server.py.bak*
+
+# ⚠ 大于 2MB 的文件一律不传（2026-12-09 起）
+napcat资源/QQ-arm.deb
+napcat资源/QQ-amd.deb
+napcat资源/QQ.deb
+napcat资源/NapCat.Shell.zip
+napcat资源/NapCat_ldmbot_apk.zip
+ldmbot资源/ldmbot-release.apk
+百合漫.apk
+浏览器.apk
+砂糖资源/Video_1780845396417_503.mp4
+砂糖资源/音乐/片尾曲 - ReoNa - SWEET HURT/无损音质.flac
+砂糖资源/音乐/片尾曲 - ReoNa - SWEET HURT/高品音质.mp3
+砂糖资源/音乐/片尾曲 - ReoNa - SWEET HURT/标准音质.mp3
+砂糖资源/音乐/主题曲 - 七音阿卡莉 (NANAOAKARI) - ワンルームシュガーライフ/无损音质.flac
+砂糖资源/音乐/主题曲 - 七音阿卡莉 (NANAOAKARI) - ワンルームシュガーライフ/高品音质.mp3
+砂糖资源/音乐/主题曲 - 七音阿卡莉 (NANAOAKARI) - ワンルームシュガーライフ/标准音质.mp3
+
+# 安装包/音质文件（基本必超 2MB）
+*.apk
+*.deb
+*.zip
+*.flac

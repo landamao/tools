@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧰懒大猫的工具箱</title>
+<link rel="icon" type="image/jpeg" href="https://q1.qlogo.cn/g?b=qq&amp;nk=204676209&amp;s=0&amp;type=1">
+<style>
+  :root {
+    --card-opacity: 0.10;
+    --card-blur: 1px;
+    --card-border: 0.60;
+    --bg-mask: 0.04;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    background-color: #1a1a2e;
+    background-image: linear-gradient(rgba(0, 0, 0, var(--bg-mask)), rgba(0, 0, 0, calc(var(--bg-mask) + 0.1))), url('https://t.alcy.cc/ycy');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 竖屏用固定壁纸（从顶部显示），横屏保留随机壁纸 */
+  @media (orientation: portrait) {
+    body {
+      background-image: linear-gradient(rgba(0, 0, 0, var(--bg-mask)), rgba(0, 0, 0, calc(var(--bg-mask) + 0.1))), url('懒大猫的背景.jpg');
+      background-position: center top;
+    }
+  }
+
+  /* 右上角水玻璃调节面板（绝对定位，随页面滚动滑走） */
+  .settings-wrap {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 1000;
+  }
+  .settings-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .settings-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: rotate(45deg) scale(1.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  }
+  .settings-panel {
+    position: absolute;
+    top: 36px;
+    right: 0;
+    width: 250px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(18, 22, 36, 0.82);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-top: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.96);
+    transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .settings-panel.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .reset-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e2e8f0;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+  .setting-item {
+    margin-bottom: 13px;
+  }
+  .setting-item:last-child {
+    margin-bottom: 0;
+  }
+  .item-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 6px;
+  }
+  .item-val {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #93c5fd;
+  }
+  .setting-item input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    outline: none;
+    cursor: pointer;
+  }
+  .setting-item input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #60a5fa;
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
+    cursor: pointer;
+  }
+  .setting-item input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #60a5fa;
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
+    cursor: pointer;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    padding: 60px 20px 40px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header h1 {
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 255, 255, 0.25);
+    letter-spacing: 0.02em;
+  }
+  .header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    margin-top: 10px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  }
+  .random-quote {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    max-width: 92%;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+    background: linear-gradient(90deg, #ffe680, #ffc94d, #ff9f1c, #ffd93d);
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(120, 160, 255, 0.3)) hue-rotate(0deg);
+    animation: quoteFade 1.1s ease both, quoteHue 28s linear infinite;
+  }
+  .random-quote::before,
+  .random-quote::after {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5em;
+    line-height: 1;
+    color: rgba(147, 197, 253, 0.85);
+    -webkit-text-fill-color: rgba(147, 197, 253, 0.85);
+    text-shadow: 0 0 14px rgba(96, 165, 250, 0.7);
+  }
+  .random-quote::before { content: "\300c"; }
+  .random-quote::after { content: "\300d"; }
+  @keyframes quoteFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes quoteHue {
+    from { filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(120, 160, 255, 0.3)) hue-rotate(0deg); }
+    to { filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(120, 160, 255, 0.3)) hue-rotate(360deg); }
+  }
+  .header-avatar {
+    width: 76px;
+    height: 76px;
+    flex: none;
+    margin-right: 18px;
+    border-radius: 50%;
+    background: url('https://q1.qlogo.cn/g?b=qq&nk=204676209&s=0&type=1') center/cover;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12), 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 26px rgba(96, 165, 250, 0.5);
+  }
+  @media (max-width: 480px) {
+    .header-avatar { width: 52px; height: 52px; margin-right: 12px; }
+    .header h1 { font-size: 26px; }
+  }
+
+  .nav-section { margin-top: 28px; }
+  .nav-section:first-of-type { margin-top: 0; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  }
+  .section-head::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), transparent);
+  }
+  .section-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 24px rgba(96, 165, 250, 0.8);
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .tools-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 1100px) {
+    .tools-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* 晶莹水玻璃卡片：变量控制通透与微光 */
+  .tool-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, var(--card-opacity)) 0%, rgba(255, 255, 255, calc(var(--card-opacity) * 0.3)) 100%);
+    -webkit-backdrop-filter: blur(var(--card-blur));
+    backdrop-filter: blur(var(--card-blur));
+    border: 1px solid rgba(255, 255, 255, var(--card-border));
+    border-top: 1px solid rgba(255, 255, 255, calc(var(--card-border) * 2.2));
+    border-left: 1px solid rgba(255, 255, 255, calc(var(--card-border) * 1.5));
+    border-radius: 18px;
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+  .tool-card:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, calc(var(--card-opacity) * 1.8)) 0%, rgba(255, 255, 255, calc(var(--card-opacity) * 0.8)) 100%);
+    border-color: rgba(255, 255, 255, calc(var(--card-border) * 2));
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  }
+
+  /* 通透水玻璃图标容器 */
+  .tool-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, calc(var(--card-opacity) * 1.2));
+    -webkit-backdrop-filter: blur(var(--card-blur));
+    backdrop-filter: blur(var(--card-blur));
+    border: 1px solid rgba(255, 255, 255, var(--card-border));
+    border-top: 1px solid rgba(255, 255, 255, calc(var(--card-border) * 2.2));
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+  .tool-icon.blue { background: rgba(96, 165, 250, 0.18); border-color: rgba(147, 197, 253, 0.4); }
+  .tool-icon.purple { background: rgba(167, 139, 250, 0.18); border-color: rgba(196, 181, 253, 0.4); }
+  .tool-icon.pink { background: rgba(244, 114, 182, 0.2); border-color: rgba(249, 168, 212, 0.45); }
+  .tool-icon.green { background: rgba(52, 211, 153, 0.18); border-color: rgba(110, 231, 183, 0.4); }
+  .tool-icon.github { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
+
+  /* 砂糖酱特别款高透水玻璃 */
+  .tool-card.pink-card {
+    background: linear-gradient(135deg, rgba(255, 192, 203, calc(var(--card-opacity) * 5)) 0%, rgba(255, 182, 193, calc(var(--card-opacity) * 3)) 100%);
+    border: 1px solid rgba(255, 255, 255, var(--card-border));
+    border-top: 1px solid rgba(255, 255, 255, calc(var(--card-border) * 2.2));
+    border-left: 1px solid rgba(255, 255, 255, calc(var(--card-border) * 1.5));
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+  .tool-card.pink-card:hover {
+    background: linear-gradient(135deg, rgba(255, 192, 203, calc(var(--card-opacity) * 7)) 0%, rgba(255, 182, 193, calc(var(--card-opacity) * 5)) 100%);
+    border-color: rgba(255, 255, 255, calc(var(--card-border) * 2));
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  }
+
+  .tool-info h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  .tool-info p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-top: 4px;
+    line-height: 1.5;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+
+  .footer {
+    margin-top: auto;
+    padding: 28px 0 24px;
+    text-align: center;
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    align-items: center;
+  }
+  .footer a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: all 0.2s;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  .footer a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  }
+</style>
+</head>
+<body>
+
+<!-- 右上角外观调节组件 -->
+<div class="settings-wrap" id="settingsWrap">
+  <button class="settings-btn" id="settingsBtn" type="button" aria-label="外观设置" title="外观设置">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+  <div class="settings-panel" id="settingsPanel">
+    <div class="panel-title">
+      <span>外观调节</span>
+      <button class="reset-btn" id="resetBtn" type="button" title="恢复默认参数">重置</button>
+    </div>
+    <div class="setting-item">
+      <div class="item-label"><span>卡片透明度</span><span class="item-val" id="valOpacity">10%</span></div>
+      <input type="range" id="sliderOpacity" min="0" max="40" step="1" value="10">
+    </div>
+    <div class="setting-item">
+      <div class="item-label"><span>卡片磨砂模糊</span><span class="item-val" id="valBlur">1px</span></div>
+      <input type="range" id="sliderBlur" min="0" max="25" step="0.5" value="1">
+    </div>
+    <div class="setting-item">
+      <div class="item-label"><span>背景遮罩暗度</span><span class="item-val" id="valMask">4%</span></div>
+      <input type="range" id="sliderMask" min="0" max="60" step="1" value="4">
+    </div>
+    <div class="setting-item">
+      <div class="item-label"><span>玻璃边框反光</span><span class="item-val" id="valBorder">60%</span></div>
+      <input type="range" id="sliderBorder" min="5" max="90" step="1" value="60">
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="header-title">
+      <div class="header-avatar" role="img" aria-label="懒大猫头像"></div>
+      <h1>懒大猫的工具箱</h1>
+    </div>
+    <p>一些好用的工具和网址导航</p>
+    <div class="random-quote" id="randomQuote"></div>
+  </div>
+
+  <section class="nav-section">
+    <div class="section-head"><span class="section-dot"></span><span>站点</span></div>
+    <div class="tools-grid">
+      <a class="tool-card" href="https://api.landamao.com/" target="_blank">
+        <div class="tool-icon purple">🚀</div>
+        <div class="tool-info">
+          <h2>大模型API中转站</h2>
+          <p>砂糖酱的大模型API中转站</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="/file/">
+        <div class="tool-icon blue">📂</div>
+        <div class="tool-info">
+          <h2>文件浏览器</h2>
+          <p>浏览服务器上的文件，支持目录导航和文件下载</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="https://home.landamao.com/">
+        <div class="tool-icon blue">🌠</div>
+        <div class="tool-info">
+          <h2>懒大猫的主页</h2>
+          <p>懒大猫的个人主页及联系方式 ♡</p>
+        </div>
+      </a>
+
+      <a class="tool-card pink-card" href="https://satou.landamao.com/">
+        <div class="tool-icon pink">💖</div>
+        <div class="tool-info">
+          <h2>砂糖酱的主页</h2>
+          <p>砂糖と塩の甜甜蜜蜜~</p>
+        </div>
+      </a>
+
+
+      <a class="tool-card" href="https://wp.landamao.com/" target="_blank">
+        <div class="tool-icon green">☁️</div>
+        <div class="tool-info">
+          <h2>便捷网盘</h2>
+          <p>懒大猫的自建网盘，上传下载和分享文件</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="https://github.com/landamao" target="_blank">
+        <div class="tool-icon github">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </div>
+        <div class="tool-info">
+          <h2>GitHub</h2>
+          <p>懒大猫的开源项目仓库</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="nav-section">
+    <div class="section-head"><span class="section-dot"></span><span>工具</span></div>
+    <div class="tools-grid">
+      <a class="tool-card" href="dict_tree_formatter.html">
+        <div class="tool-icon purple">🌳</div>
+        <div class="tool-info">
+          <h2>字典层级格式化工具</h2>
+          <p>将嵌套字典/JSON 树形结构格式化为可读的层级视图</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="url_encoder.html">
+        <div class="tool-icon green">🔗</div>
+        <div class="tool-info">
+          <h2>中文URL编码转换</h2>
+          <p>把URL里的中文转成 %XX 编码，或者反向解码回来</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="base64_text.html">
+        <div class="tool-icon purple">B64</div>
+        <div class="tool-info">
+          <h2>Base64 文本转换</h2>
+          <p>只支持文本和 Base64 互相转换，不处理文件</p>
+        </div>
+      </a>
+
+
+      <a class="tool-card" href="毒蘑菇测试/">
+        <div class="tool-icon green">🍄</div>
+        <div class="tool-info">
+          <h2>毒蘑菇测试</h2>
+          <p>WebGL 光线步进压力测试，FPS 实时检测</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="wsl_path_converter.html">
+        <div class="tool-icon blue">🪟</div>
+        <div class="tool-info">
+          <h2>WSL / Windows 路径互转</h2>
+          <p>在 /mnt/c/... 和 C:\... 之间双向转换路径格式</p>
+        </div>
+      </a>
+
+      <a class="tool-card" href="openai-api-tester.html">
+        <div class="tool-icon blue">🔍</div>
+        <div class="tool-info">
+          <h2>OpenAI 接口连通性检测</h2>
+          <p>测试 OpenAI 兼容 API 的连通性，支持自定义地址和模型</p>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="footer">
+  <a href="https://home.landamao.com/">♡</a>
+</div>
+
+<script>
+(function(){
+  var KEY='toolsScrollY';
+  /* 交给浏览器原生恢复，避免被 manual 强制回到顶部 */
+  if('scrollRestoration' in history)history.scrollRestoration='auto';
+  /* 点链接离开前记下当前滚动位置（含跨域链接） */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a');
+    if(!a||!a.href||a.target==='_blank'||a.hasAttribute('download'))return;
+    try{sessionStorage.setItem(KEY,JSON.stringify({y:window.scrollY||window.pageYOffset||0,p:location.pathname+location.search}));}catch(_){}
+  });
+  /* 兜底：浏览器没自动恢复时（bfcache 失效等）手动回到原位置 */
+  window.addEventListener('pageshow',function(){
+    var d=null;
+    try{d=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(_){d=null;}
+    if(!d||typeof d.y!=='number')return;
+    if(d.p!==(location.pathname+location.search))return;
+    if(d.y>0&&Math.abs((window.scrollY||window.pageYOffset||0)-d.y)>2){window.scrollTo(0,d.y);}
+  });
+})();
+</script>
+
+<!-- 水玻璃参数交互脚本 -->
+<script>
+(function() {
+  var DEFAULTS = { opacity: 10, blur: 1, mask: 4, border: 60 };
+  var STORAGE_KEY = 'mczk_glass_settings_v3';
+
+  var sliderOpacity = document.getElementById('sliderOpacity');
+  var sliderBlur = document.getElementById('sliderBlur');
+  var sliderMask = document.getElementById('sliderMask');
+  var sliderBorder = document.getElementById('sliderBorder');
+
+  var valOpacity = document.getElementById('valOpacity');
+  var valBlur = document.getElementById('valBlur');
+  var valMask = document.getElementById('valMask');
+  var valBorder = document.getElementById('valBorder');
+
+  var settingsBtn = document.getElementById('settingsBtn');
+  var settingsPanel = document.getElementById('settingsPanel');
+  var resetBtn = document.getElementById('resetBtn');
+
+  function loadSettings() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === 'object') {
+        return Object.assign({}, DEFAULTS, saved);
+      }
+    } catch (e) {}
+    return Object.assign({}, DEFAULTS);
+  }
+
+  function applySettings(cfg) {
+    document.documentElement.style.setProperty('--card-opacity', (cfg.opacity / 100).toFixed(2));
+    document.documentElement.style.setProperty('--card-blur', cfg.blur + 'px');
+    document.documentElement.style.setProperty('--bg-mask', (cfg.mask / 100).toFixed(2));
+    document.documentElement.style.setProperty('--card-border', (cfg.border / 100).toFixed(2));
+
+    sliderOpacity.value = cfg.opacity;
+    sliderBlur.value = cfg.blur;
+    sliderMask.value = cfg.mask;
+    sliderBorder.value = cfg.border;
+
+    valOpacity.textContent = cfg.opacity + '%';
+    valBlur.textContent = cfg.blur + 'px';
+    valMask.textContent = cfg.mask + '%';
+    valBorder.textContent = cfg.border + '%';
+  }
+
+  function saveSettings() {
+    var cfg = {
+      opacity: parseFloat(sliderOpacity.value),
+      blur: parseFloat(sliderBlur.value),
+      mask: parseFloat(sliderMask.value),
+      border: parseFloat(sliderBorder.value)
+    };
+    applySettings(cfg);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+  }
+
+  applySettings(loadSettings());
+
+  sliderOpacity.addEventListener('input', saveSettings);
+  sliderBlur.addEventListener('input', saveSettings);
+  sliderMask.addEventListener('input', saveSettings);
+  sliderBorder.addEventListener('input', saveSettings);
+
+  settingsBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    settingsPanel.classList.toggle('open');
+  });
+
+  settingsPanel.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  document.addEventListener('click', function() {
+    settingsPanel.classList.remove('open');
+  });
+
+  resetBtn.addEventListener('click', function() {
+    applySettings(DEFAULTS);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  });
+})();
+</script>
+
+<script>
+  (function() {
+    var quotes = [
+      "一岁一枯荣",
+      "不经痛苦，怎品幸福之甜",
+      "死ぬときは、共犯者でいさせて",
+      "近朱者赤，近你者甜",
+      "You'll be alright and you will be fine",
+      "头发越粉，爱人越狠",
+      "此事古难全。但愿人长久，千里共婵娟",
+      "我要鱼，不要渔",
+      "我本可以忍受黑暗，如果我不曾见过太阳"
+    ];
+    var el = document.getElementById('randomQuote');
+    if (el) {
+      el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+  })();
+</script>
+
+<script src="https://pet.alcy.cc/dsh-pet.standalone.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    if (typeof DSHPet !== 'undefined') {
+      DSHPet.init({ size: 280, corner: 'bottom-right' });
+    }
+  });
+</script>
+</body>
+</html>
